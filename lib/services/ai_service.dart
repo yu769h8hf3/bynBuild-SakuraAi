@@ -20,7 +20,7 @@ class AiService {
     }
 
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent',
     );
 
     final contents = <Map<String, dynamic>>[];
@@ -91,7 +91,10 @@ class AiService {
       response = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
             body: body,
           )
           .timeout(const Duration(seconds: 60));
@@ -116,8 +119,8 @@ class AiService {
           msg = '$msg: $detail';
         }
       } catch (_) {}
-      if (response.statusCode == 400 || response.statusCode == 403) {
-        msg = 'مفتاح API غير صالح أو الطلب مرفوض.\n$msg';
+      if (response.statusCode == 400 || response.statusCode == 403 || response.statusCode == 401) {
+        msg = 'مفتاح API غير صالح أو لم يتفعّل بعد (انتظر دقيقة للمفاتيح الجديدة).\n$msg';
       } else if (response.statusCode == 429) {
         msg = 'تم تجاوز حد الاستخدام المؤقت. انتظر قليلاً ثم أعد المحاولة.';
       }
