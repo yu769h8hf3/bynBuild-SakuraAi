@@ -1621,23 +1621,49 @@ class _SettingsTabState extends State<_SettingsTab> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: s.model,
+                    value: const {
+                      'gemini-3.5-flash-lite',
+                      'gemini-3.8-flash',
+                      'gemini-4-hydrogen',
+                      'gemini-helium',
+                      'gemini-4-neon',
+                      'gemini-4-carbon',
+                      'gemini-3.1-pro-preview',
+                    }.contains(s.model)
+                        ? s.model
+                        : 'gemini-3.5-flash-lite',
                     decoration: const InputDecoration(
                       labelText: 'النموذج',
                       border: OutlineInputBorder(),
                     ),
                     items: const [
                       DropdownMenuItem(
-                        value: 'gemini-2.0-flash',
-                        child: Text('Gemini 2.0 Flash (سريع وشامل)'),
+                        value: 'gemini-3.5-flash-lite',
+                        child: Text('Gemini 3.5 Flash-Lite (سريع ومجاني)'),
                       ),
                       DropdownMenuItem(
-                        value: 'gemini-1.5-flash',
-                        child: Text('Gemini 1.5 Flash'),
+                        value: 'gemini-3.8-flash',
+                        child: Text('Gemini 3.8 Flash (ذكي ومجاني للبرمجة)'),
                       ),
                       DropdownMenuItem(
-                        value: 'gemini-1.5-pro',
-                        child: Text('Gemini 1.5 Pro (تحليل وبرمجة متقدمة)'),
+                        value: 'gemini-4-hydrogen',
+                        child: Text('Gemini 4 Hydrogen (جيل 4 سريع ومجاني)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'gemini-helium',
+                        child: Text('Gemini Helium (جيل 4 عام)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'gemini-4-neon',
+                        child: Text('Gemini 4 Neon (متقدم - مدفوع)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'gemini-4-carbon',
+                        child: Text('Gemini 4 Carbon (الأقوى - مدفوع)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'gemini-3.1-pro-preview',
+                        child: Text('Gemini 3.1 Pro (تحليل متقدم)'),
                       ),
                     ],
                     onChanged: (v) {

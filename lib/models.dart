@@ -339,7 +339,7 @@ class AppSettings {
 
   const AppSettings({
     this.apiKey = '',
-    this.model = 'gemini-2.0-flash',
+    this.model = 'gemini-3.5-flash-lite',
     this.voiceLocale = 'ar-EG',
     this.ttsRate = 0.5,
     this.ttsPitch = 1.05,
@@ -384,7 +384,22 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       apiKey: json['apiKey'] as String? ?? '',
-      model: json['model'] as String? ?? 'gemini-2.0-flash',
+      model: () {
+        final raw = json['model'] as String?;
+        const allowed = {
+          'gemini-3.5-flash-lite',
+          'gemini-3.8-flash',
+          'gemini-4-hydrogen',
+          'gemini-helium',
+          'gemini-4-neon',
+          'gemini-4-carbon',
+          'gemini-3.1-pro-preview',
+        };
+        if (raw == null || !allowed.contains(raw)) {
+          return 'gemini-3.5-flash-lite';
+        }
+        return raw;
+      }(),
       voiceLocale: json['voiceLocale'] as String? ?? 'ar-EG',
       ttsRate: (json['ttsRate'] as num?)?.toDouble() ?? 0.5,
       ttsPitch: (json['ttsPitch'] as num?)?.toDouble() ?? 1.05,
