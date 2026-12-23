@@ -80,6 +80,25 @@ jobs:
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(manifest)
 
+          # Bump Kotlin plugin to 1.9.24 in settings.gradle / settings.gradle.kts
+          for spath in ["android/settings.gradle", "android/settings.gradle.kts"]:
+              if os.path.exists(spath):
+                  with open(spath, "r", encoding="utf-8") as f:
+                      sc = f.read()
+                  sc_new = re.sub(
+                      r'(org\.jetbrains\.kotlin\.android["\']\s+version\s+["\'])[^"\']+(["\'])',
+                      r'\g<1>1.9.24\g<2>',
+                      sc,
+                  )
+                  sc_new = re.sub(
+                      r'(id\("org\.jetbrains\.kotlin\.android"\)\s+version\s+["\'])[^"\']+(["\'])',
+                      r'\g<1>1.9.24\g<2>',
+                      sc_new,
+                  )
+                  with open(spath, "w", encoding="utf-8") as f:
+                      f.write(sc_new)
+                  print(f"Patched Kotlin version in {spath}")
+
           for gpath in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
               if os.path.exists(gpath):
                   with open(gpath, "r", encoding="utf-8") as f:
@@ -104,7 +123,17 @@ jobs:
           if os.path.exists(root_gradle):
               with open(root_gradle, "r", encoding="utf-8") as f:
                   rg = f.read()
-              force_sdk = (
+              rg = re.sub(r"(ext\.kotlin_version\s*=\s*['\"])[^'\"]+(['\"])", r"\g<1>1.9.24\g<2>", rg)
+              force_block = (
+                  "\nallprojects {\n"
+                  "    configurations.all {\n"
+                  "        resolutionStrategy.eachDependency { details ->\n"
+                  "            if (details.requested.group == 'org.jetbrains.kotlin' && details.requested.name.startsWith('kotlin-stdlib')) {\n"
+                  "                details.useVersion '1.9.24'\n"
+                  "            }\n"
+                  "        }\n"
+                  "    }\n"
+                  "}\n"
                   "\nsubprojects {\n"
                   "    project.plugins.withId(\"com.android.library\") {\n"
                   "        project.android {\n"
@@ -113,11 +142,11 @@ jobs:
                   "    }\n"
                   "}\n"
               )
-              if "com.android.library" not in rg:
-                  rg = rg + force_sdk
-                  with open(root_gradle, "w", encoding="utf-8") as f:
-                      f.write(rg)
-                  print("Patched android/build.gradle for subprojects compileSdk 35")
+              if "resolutionStrategy.eachDependency" not in rg:
+                  rg = rg + force_block
+              with open(root_gradle, "w", encoding="utf-8") as f:
+                  f.write(rg)
+              print("Patched android/build.gradle for compileSdk 35 & kotlin-stdlib 1.9.24")
           EOF
 
       - name: Install dependencies
